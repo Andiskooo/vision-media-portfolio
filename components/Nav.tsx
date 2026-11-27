@@ -9,7 +9,35 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hiddenBar, setHiddenBar] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
   const lastY = useRef(0);
+
+  function goTo(hash: string) {
+    setOpen(false);
+    const lenis = (window as unknown as { __lenis?: { scrollTo: (t: string, o?: object) => void } }).__lenis;
+    if (lenis) lenis.scrollTo(hash, { offset: -90 });
+    else document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  useEffect(() => {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = `#${entry.target.id}`;
+          if (id === "#why" || id === "#how") setActive("#why");
+          else if (id === "#work") setActive("#work");
+          else if (entry.target.id === "top") setActive(null);
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 },
+    );
+    ["top", "why", "how", "work"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) spy.observe(el);
+    });
+    return () => spy.disconnect();
+  }, []);
 
   useEffect(() => {
     lastY.current = window.scrollY;
@@ -61,7 +89,12 @@ export default function Nav() {
               <a
                 key={l.href}
                 href={l.href}
-                className="rounded-full px-[14px] py-[9px] text-[14px] leading-[21px] text-[#444] transition-colors duration-200 hover:bg-[#f3f3ef] hover:text-[#111]"
+                onClick={(e) => {
+                  e.preventDefault();
+                  goTo(l.href);
+                }}
+                aria-current={active === l.href ? "true" : undefined}
+                className={`nav-link rounded-full px-[14px] py-[9px] text-[14px] leading-[21px] text-[#444] transition-colors duration-200 hover:bg-[#f3f3ef] hover:text-[#111]${active === l.href ? " is-active" : ""}`}
               >
                 {l.label}
               </a>
@@ -85,6 +118,10 @@ export default function Nav() {
             <Magnetic>
               <a
                 href={nav.cta.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goTo(nav.cta.href);
+                }}
                 className="inline-flex h-[41px] shrink-0 items-center gap-2 rounded-full bg-[#111] px-4 text-[14px] font-medium whitespace-nowrap text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-(--accent)"
               >
                 {nav.cta.label}
@@ -116,7 +153,10 @@ export default function Nav() {
               <a
                 key={l.href}
                 href={l.href}
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goTo(l.href);
+                }}
                 className="block rounded-[12px] px-4 py-3 text-[14px] text-[#444] hover:bg-[#f3f3ef] hover:text-[#111]"
               >
                 {l.label}

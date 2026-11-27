@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { hero } from "@/lib/content";
+import { videos } from "@/lib/videos";
 import { VideoSlot } from "@/components/VideoSlot";
 
 export function HeroFan() {
@@ -43,7 +44,8 @@ export function HeroFan() {
             cardRefs.current[i] = el;
           }}
           className="fan-card"
-          data-video-src={card.src}
+          data-video-src={videos.hero[i].src}
+          data-video-poster={videos.hero[i].poster}
           data-video-title={card.label}
           data-video-category="AI UGC"
           style={
@@ -54,7 +56,7 @@ export function HeroFan() {
             } as CSSProperties
           }
         >
-          <VideoSlot label={card.label} ratio={card.ratio} src={card.src} playMode="hover" />
+          <VideoSlot label={card.label} ratio={card.ratio} src={videos.hero[i].src} poster={videos.hero[i].poster} playMode="hover" />
         </div>
       ))}
       {hero.badges.map((b) => (

@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 
 export type LightboxItem = {
   src: string;
+  poster?: string;
   title: string;
   category: string;
 };
 
 type OpenDetail = {
   src: string;
+  poster?: string;
   title: string;
   category: string;
   playlist?: LightboxItem[];
@@ -27,11 +29,15 @@ export default function VideoLightbox() {
   useEffect(() => {
     const onOpen = (e: Event) => {
       const d = (e as CustomEvent<OpenDetail>).detail;
-      const list = d.playlist?.length ? d.playlist : [{ src: d.src, title: d.title, category: d.category }];
+      const list = d.playlist?.length
+        ? d.playlist
+        : [{ src: d.src, poster: d.poster, title: d.title, category: d.category }];
       setItems(list);
       setIndex(Math.min(Math.max(d.index ?? 0, 0), list.length - 1));
     };
     const onClick = (e: MouseEvent) => {
+      // Buttons inside a frame (e.g. the speaker toggle) handle themselves.
+      if ((e.target as HTMLElement).closest?.("button")) return;
       const el = (e.target as HTMLElement).closest?.("[data-video-src]");
       if (!el || !(el instanceof HTMLElement)) return;
       // Let explicit handlers (work grid) win if they already opened it.
@@ -39,6 +45,7 @@ export default function VideoLightbox() {
       e.preventDefault();
       const src = el.dataset.videoSrc ?? "";
       if (!src) return;
+      const poster = el.dataset.videoPoster ?? "";
       const title = el.dataset.videoTitle ?? "";
       const category = el.dataset.videoCategory ?? "";
       const scope = el.closest("#work");
@@ -46,13 +53,14 @@ export default function VideoLightbox() {
         const nodes = Array.from(scope.querySelectorAll<HTMLElement>("[data-video-src]"));
         const list = nodes.map((n) => ({
           src: n.dataset.videoSrc ?? "",
+          poster: n.dataset.videoPoster ?? "",
           title: n.dataset.videoTitle ?? "",
           category: n.dataset.videoCategory ?? "",
         }));
         setItems(list);
         setIndex(Math.max(0, nodes.indexOf(el)));
       } else {
-        setItems([{ src, title, category }]);
+        setItems([{ src, poster, title, category }]);
         setIndex(0);
       }
     };
@@ -107,6 +115,7 @@ export default function VideoLightbox() {
           key={current.src + index}
           className="vl-video"
           src={current.src}
+          poster={current.poster}
           controls
           autoPlay
           playsInline

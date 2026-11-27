@@ -37,6 +37,7 @@ export default function SmoothScroll() {
         const { default: Lenis } = await import("lenis");
         if (destroyed) return;
         const instance = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: true });
+        (window as unknown as { __lenis?: unknown }).__lenis = instance;
         lenis = instance;
         let loopId = 0;
         const loop = (time: number) => {
@@ -61,6 +62,7 @@ export default function SmoothScroll() {
       cancelAnimationFrame(raf);
       cancelLoop();
       lenis?.destroy();
+      delete (window as unknown as { __lenis?: unknown }).__lenis;
     };
   }, []);
 

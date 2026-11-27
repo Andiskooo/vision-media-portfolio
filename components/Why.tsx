@@ -5,7 +5,8 @@ import WhoFor from "./WhoFor";
 
 export default function Why() {
   return (
-    <section id="why" className="why">
+    <section id="why" className="why has-blob">
+      <span className="glow-blob glow-left" aria-hidden="true" />
       <div className="wrap">
         <Reveal>
           <div className="section-label">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_VIDEO } from "@/lib/videos";
+import SpeakerButton from "./SpeakerButton";
 
 type VideoSlotProps = {
   label: string;
@@ -14,6 +14,7 @@ type VideoSlotProps = {
   /** "visible" plays while on screen (default). "hover" plays only while the pointer is over the slot on devices with a real hover pointer; touch devices fall back to "visible". */
   playMode?: "visible" | "hover";
   preload?: "none" | "metadata" | "auto";
+  poster?: string;
 };
 
 export function VideoSlot({
@@ -25,8 +26,11 @@ export function VideoSlot({
   dimLabel = false,
   playMode = "visible",
   preload = "none",
+  poster,
 }: VideoSlotProps) {
-  const source = src && src.length > 0 ? src : DEFAULT_VIDEO;
+  // No placeholder fallback: every slot is wired to a fixed path in lib/videos.ts.
+  // An empty src renders the fallback block (swapping a file needs no code change).
+  const source = src && src.length > 0 ? src : "";
   const videoRef = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -51,6 +55,11 @@ export function VideoSlot({
       });
     };
 
+    const quiet = () => {
+      el.pause();
+      if (!el.muted) el.muted = true;
+    };
+
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -58,7 +67,7 @@ export function VideoSlot({
             if (hoverMode) ensureSrc();
             else play();
           } else {
-            el.pause();
+            quiet();
           }
         }
       },
@@ -67,7 +76,7 @@ export function VideoSlot({
     io.observe(el);
 
     const onEnter = () => play();
-    const onLeave = () => el.pause();
+    const onLeave = () => quiet();
     if (hoverMode) {
       box.addEventListener("mouseenter", onEnter);
       box.addEventListener("mouseleave", onLeave);
@@ -85,7 +94,7 @@ export function VideoSlot({
       style={{ aspectRatio: ratio }}
       aria-label={label}
     >
-      {!failed ? (
+      {!failed && source ? (
         <video
           ref={videoRef}
           muted
@@ -93,6 +102,7 @@ export function VideoSlot({
           loop
           playsInline
           preload={preload}
+          poster={poster}
           onError={() => setFailed(true)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
             blurred ? "scale-[1.08] blur-[6px]" : ""
@@ -102,6 +112,7 @@ export function VideoSlot({
       ) : (
         <div className="vid-fallback" aria-hidden="true" />
       )}
+      {source && <SpeakerButton videoRef={videoRef} />}
       <span className={`vid-label${dimLabel ? " is-dim" : ""}`}>{label}</span>
     </figure>
   );

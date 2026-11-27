@@ -1,9 +1,13 @@
+"use client";
+
 import { marqueeItems } from "@/lib/content";
+import { useRevealIn } from "./Reveal";
 
 export default function Marquee() {
   const doubled = [...marqueeItems, ...marqueeItems];
+  const { ref, inView } = useRevealIn<HTMLDivElement>();
   return (
-    <div className="marquee reveal" aria-label="AI tools">
+    <div ref={ref} className={`marquee reveal${inView ? " in" : ""}`} aria-label="AI tools">
       <div className="marquee-track">
         {[0, 1].map((half) => (
           <div

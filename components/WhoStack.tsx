@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { whoFor } from "@/lib/content";
+import { videos } from "@/lib/videos";
 import VideoSlot from "./VideoSlot";
 
 const THEMES = ["is-dark", "is-teal", "is-light", "is-deep"] as const;
@@ -12,7 +13,6 @@ export default function WhoStack() {
   const shellRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const [active, setActive] = useState(0);
-  const stuckSeen = useRef<Set<number>>(new Set());
 
   const total = whoFor.cards.length;
 
@@ -33,7 +33,6 @@ export default function WhoStack() {
       for (let i = 0; i < n; i++) {
         const card = cards[i];
         const rect = card.getBoundingClientRect();
-        const isMobile = window.innerWidth < 768;
         const stepDesktop =
           window.innerWidth >= 1024 ? 18 : window.innerWidth >= 768 ? 12 : 0;
         const stuckTop = 96 + i * stepDesktop;
@@ -41,26 +40,9 @@ export default function WhoStack() {
         // Active: last card whose top has reached its stuck position (+slack)
         if (rect.top <= stuckTop + 120) currentActive = i;
 
-        // Entry animation: first time stuck (mobile: reveal on sight)
-        if (isMobile) {
-          if (rect.top < window.innerHeight * 0.9) {
-            if (!stuckSeen.current.has(i)) {
-              stuckSeen.current.add(i);
-              card.classList.add("is-stuck");
-              card
-                .querySelectorAll(".reveal")
-                .forEach((el) => el.classList.add("in"));
-            }
-          }
-        } else if (rect.top <= stuckTop + 4) {
-          if (!stuckSeen.current.has(i)) {
-            stuckSeen.current.add(i);
-            card.classList.add("is-stuck");
-            card
-              .querySelectorAll(".reveal")
-              .forEach((el) => el.classList.add("in"));
-          }
-        }
+        // NOTE: card content has no reveal — it renders at full opacity from
+        // first paint. Only the sticky stacking, scale/darken and video
+        // behaviour are driven here.
 
         // Scroll progress driven by NEXT card overlap
         if (i < n - 1) {
@@ -138,19 +120,19 @@ export default function WhoStack() {
             >
               <div className="stack-grid">
                 <div className="stack-text">
-                  <div className="reveal d1 stack-top">
+                  <div className="stack-top">
                     <span className="stack-index">
                       {c.num} / {String(total).padStart(2, "0")}
                     </span>
                     <span className="stack-short">{c.tag}</span>
                   </div>
                   <div className="stack-middle">
-                    <h3 className="reveal d2 stack-title">
+                    <h3 className="stack-title">
                       <span>{c.title}</span>
                     </h3>
-                    <p className="reveal d3 stack-desc">{c.text}</p>
+                    <p className="stack-desc">{c.text}</p>
                   </div>
-                  <div className="reveal d4 stack-bottom">
+                  <div className="stack-bottom">
                     <div className="stack-pills">
                       <span className="stack-pill">{c.tag}</span>
                     </div>
@@ -169,14 +151,16 @@ export default function WhoStack() {
                       )}
                       <div
                         className="frame"
-                        data-video-src={c.video}
+                        data-video-src={videos.who[c.key].src}
+                        data-video-poster={videos.who[c.key].poster}
                         data-video-title={c.title}
                         data-video-category={c.tag}
                       >
                         <VideoSlot
                           label={c.label}
                           ratio="16 / 9"
-                          src={c.video}
+                          src={videos.who[c.key].src}
+                          poster={videos.who[c.key].poster}
                           playMode="visible"
                         />
                         <span className="stack-glass">

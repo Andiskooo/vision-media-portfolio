@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type MouseEvent } from "react";
 import {
   work,
   workFilters,
@@ -8,11 +8,14 @@ import {
   type WorkCategory,
   type WorkItem,
 } from "@/lib/content";
+import { workVideo } from "@/lib/videos";
 import Reveal from "./Reveal";
+import { useRevealIn } from "./Reveal";
 import SplitWords from "./SplitWords";
 import SocialChips from "./SocialChips";
 import { useDealCountdown } from "./useDealCountdown";
 import { openVideoLightbox, type LightboxItem } from "./VideoLightbox";
+import SpeakerButton from "./SpeakerButton";
 
 type CategoryFilter = WorkCategory | "all";
 
@@ -24,12 +27,32 @@ function labelFor(card: WorkItem): string {
   return `WORK ${card.id}`;
 }
 
+function RevealCard({
+  delay = "",
+  className,
+  children,
+  ...rest
+}: ComponentProps<"a"> & { delay?: string }) {
+  const { ref, inView } = useRevealIn<HTMLAnchorElement>();
+  return (
+    <a
+      ref={ref}
+      {...rest}
+      className={`${className ?? ""} reveal${delay}${inView ? " in" : ""}`}
+    >
+      {children}
+    </a>
+  );
+}
+
 function GridVideo({
   src,
+  poster,
   ratio,
   label,
 }: {
   src: string;
+  poster: string;
   ratio: string;
   label: string;
 }) {
@@ -41,12 +64,16 @@ function GridVideo({
     const el = videoRef.current;
     if (!el) return;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const quiet = () => {
+      el.pause();
+      if (!el.muted) el.muted = true;
+    };
     if (!fine) {
       const io = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting) void el.play().catch(() => {});
-            else el.pause();
+            else quiet();
           }
         },
         { threshold: 0.6 },
@@ -57,7 +84,7 @@ function GridVideo({
     const box = el.closest(".frame") ?? el.parentElement;
     if (!box) return;
     const onEnter = () => void el.play().catch(() => {});
-    const onLeave = () => el.pause();
+    const onLeave = () => quiet();
     box.addEventListener("mouseenter", onEnter);
     box.addEventListener("mouseleave", onLeave);
     return () => {
@@ -75,6 +102,7 @@ function GridVideo({
         loop
         playsInline
         preload="none"
+        poster={poster}
         aria-label={label}
         onLoadedData={() => setReady(true)}
         onTimeUpdate={(e) => {
@@ -87,6 +115,7 @@ function GridVideo({
         style={{ aspectRatio: ratio }}
       />
       <span ref={barRef} className="v-progress" aria-hidden="true" />
+      <SpeakerButton videoRef={videoRef} />
     </>
   );
 }
@@ -171,15 +200,18 @@ export default function Work() {
   function openModal(e: MouseEvent, id: string) {
     e.preventDefault();
     (e.nativeEvent as unknown as { vmHandled?: boolean }).vmHandled = true;
+    const found = paged.find((c) => c.id === id);
     const list: LightboxItem[] = paged.map((c) => ({
-      src: c.video,
+      src: workVideo(c.slug).src,
+      poster: workVideo(c.slug).poster,
       title: c.title,
       category: platformNames[c.platform],
     }));
     openVideoLightbox({
-      src: paged.find((c) => c.id === id)?.video ?? "",
-      title: paged.find((c) => c.id === id)?.title ?? "",
-      category: platformNames[paged.find((c) => c.id === id)?.platform ?? "meta"],
+      src: found ? workVideo(found.slug).src : "",
+      poster: found ? workVideo(found.slug).poster : "",
+      title: found?.title ?? "",
+      category: found ? platformNames[found.platform] : "",
       playlist: list,
       index: Math.max(
         0,
@@ -197,7 +229,8 @@ export default function Work() {
   }
 
   return (
-    <section id="work">
+    <section id="work" className="has-blob">
+      <span className="glow-blob glow-right" aria-hidden="true" />
       <div className="wrap">
         <div className="work-desktop">
           <Reveal>
@@ -246,29 +279,32 @@ export default function Work() {
 
           <div className="grid-work">
             {work.cards.map((c, i) => (
-              <a
+              <RevealCard
                 key={c.id}
                 href={`#work-${c.id}`}
                 onClick={(e) => openModal(e, c.id)}
-                className={`${cardClass(c)} reveal${i % 3 === 1 ? " d1" : i % 3 === 2 ? " d2" : ""}`}
+                delay={i % 3 === 1 ? " d1" : i % 3 === 2 ? " d2" : ""}
+                className={cardClass(c)}
                 aria-label={`${c.title} — ${platformNames[c.platform]}`}
               >
                   <span
                     className={`frame fv${c.variant}`}
-                    data-video-src={c.video}
+                    data-video-src={workVideo(c.slug).src}
+                    data-video-poster={workVideo(c.slug).poster}
                     data-video-title={c.title}
                     data-video-category={platformNames[c.platform]}
                   >
                     <GridVideo
                       label={labelFor(c)}
                       ratio={c.wide ? "16 / 9" : "4 / 5"}
-                      src={c.video}
+                      src={workVideo(c.slug).src}
+                      poster={workVideo(c.slug).poster}
                     />
                     <span className="tag">{c.tag}</span>
                     <span className="play" aria-hidden="true">
                       <span className="play-tri" />
                     </span>
-                    <span className="dur">{c.format}</span>
+                      <span className="dur">{c.format}</span>
                   </span>
                   <span className="meta">
                     <span>
@@ -282,7 +318,7 @@ export default function Work() {
                       </span>
                     )}
                   </span>
-                </a>
+                </RevealCard>
               ))}
           </div>
 
@@ -341,7 +377,7 @@ export default function Work() {
           </h2>
           <div className="m-row">
             {mobileVertical.map((c) => (
-              <a
+              <RevealCard
                 key={c.id}
                 href={`#work-${c.id}`}
                 onClick={(e) => openModal(e, c.id)}
@@ -352,7 +388,8 @@ export default function Work() {
                   <GridVideo
                     label={labelFor(c)}
                     ratio="4 / 5"
-                    src={c.video}
+                    src={workVideo(c.slug).src}
+                    poster={workVideo(c.slug).poster}
                   />
                   <span className="mplay" aria-hidden="true">
                     <span className="mplay-tri" />
@@ -360,10 +397,10 @@ export default function Work() {
                   <span className="mscrim" aria-hidden="true" />
                   <span className="mtitle">{c.title}</span>
                 </span>
-              </a>
+              </RevealCard>
             ))}
             {mobileWide.map((c) => (
-              <a
+              <RevealCard
                 key={c.id}
                 href={`#work-${c.id}`}
                 onClick={(e) => openModal(e, c.id)}
@@ -374,7 +411,8 @@ export default function Work() {
                   <GridVideo
                     label={labelFor(c)}
                     ratio="16 / 9"
-                    src={c.video}
+                    src={workVideo(c.slug).src}
+                    poster={workVideo(c.slug).poster}
                   />
                   <span className="mplay" aria-hidden="true">
                     <span className="mplay-tri" />
@@ -382,7 +420,7 @@ export default function Work() {
                   <span className="mscrim" aria-hidden="true" />
                   <span className="mtitle">{c.title}</span>
                 </span>
-              </a>
+              </RevealCard>
             ))}
           </div>
         </div>

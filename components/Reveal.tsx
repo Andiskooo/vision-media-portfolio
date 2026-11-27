@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type RevealProps = {
   children: ReactNode;
@@ -11,40 +11,52 @@ type RevealProps = {
 
 const delayClass = ["", "d1", "d2", "d3", "d4", "d5"] as const;
 
+const OBSERVER_OPTS: IntersectionObserverInit = {
+  rootMargin: "-6% 0px -8% 0px",
+  threshold: 0.05,
+};
+
+/** State-driven reveal flag — the `in` class always comes from React props, never DOM mutation. */
+export function useRevealIn<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const id = window.requestAnimationFrame(() => setInView(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+    const obs = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.unobserve(entry.target);
+        }
+      }
+    }, OBSERVER_OPTS);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return { ref, inView };
+}
+
 export default function Reveal({
   children,
   className = "",
   delay = 0,
   as = "div",
 }: RevealProps) {
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      el.classList.add("in");
-      return;
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in");
-            obs.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: "-6% 0px -8% 0px", threshold: 0.05 },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
+  const { ref, inView } = useRevealIn<HTMLDivElement>();
   const Tag = as as "div";
 
   return (
-    <Tag ref={ref} className={`reveal ${delayClass[delay]} ${className}`}>
+    <Tag
+      ref={ref}
+      className={`reveal ${delayClass[delay]}${inView ? " in" : ""} ${className}`}
+    >
       {children}
     </Tag>
   );

@@ -1,17 +1,13 @@
-import { DEFAULT_VIDEO } from "./videos";
+import { type WhoVideoKey } from "./videos";
 
 /*
- * VIDEO SLOT INVENTORY — every video on the page is a <VideoSlot>.
- * To swap a placeholder for a real file: drop the MP4 in public/videos/
- * and set that slot's `src` to "/videos/your-file.mp4".
- * An empty-string src falls back to DEFAULT_VIDEO ("/videos/placeholder.mp4").
+ * VIDEO SLOTS — every video on the page is wired to a fixed file path.
+ * Canonical map: `lib/videos.ts` (generated from `scripts/video-slots.mjs`).
+ * Full inventory: `public/videos/README.md`.
  *
- * | Slot label                        | Recommended aspect | Current src (placeholder) |
- * | --------------------------------- | ------------------ | ------------------------- |
- * | HERO VIDEO 1..6 of 6 — 9:14        | 9 / 14             | DEFAULT_VIDEO             |
- * | WHO · 01..04 … — 16:9             | 16 / 9             | DEFAULT_VIDEO             |
- * | WORK · 01..12 — 4:5 (vertical)    | 4 / 5              | DEFAULT_VIDEO             |
- * | WORK · 01..12 — 16:9 (wide)       | 16 / 9             | DEFAULT_VIDEO             |
+ * To swap a placeholder for a real clip: export H.264 MP4, no audio,
+ * 720p–1080p, aim 2–4 MB, and overwrite the file at the same path.
+ * Refresh — no code change needed. Regenerate posters: `npm run posters`.
  */
 
 export type VideoSlotDef = {
@@ -22,7 +18,9 @@ export type VideoSlotDef = {
 
 export type VideoSlotData = VideoSlotDef;
 
-export type FanCard = VideoSlotData & {
+export type FanCard = {
+  label: string;
+  ratio: string;
   left: number;
   top: number;
   rotate: number;
@@ -53,6 +51,8 @@ export const site = {
   location: "[LOCATION]",
   year: new Date().getFullYear().toString(),
   availability: "[AVAILABILITY LINE]",
+  // TODO: replace with your production domain (used for canonical, sitemap, OG, JSON-LD).
+  url: "https://visionmedia.example",
 };
 
 export const nav = {
@@ -88,12 +88,12 @@ export const hero = {
   // Fan of tilted 9:14 cards. left/top are % of the fan box (620x520 at 1440), rotate in degrees.
   // Add or remove entries; the cursor parallax adapts to the count. Set `src` to swap a real clip.
   fan: [
-    { label: "HERO VIDEO 1 of 6 — 9:14", ratio: "9 / 14", src: DEFAULT_VIDEO, left: 2, top: 55, rotate: -18 },
-    { label: "HERO VIDEO 2 of 6 — 9:14", ratio: "9 / 14", src: DEFAULT_VIDEO, left: 16, top: 30, rotate: -9 },
-    { label: "HERO VIDEO 3 of 6 — 9:14", ratio: "9 / 14", src: DEFAULT_VIDEO, left: 32, top: 14, rotate: -2 },
-    { label: "HERO VIDEO 4 of 6 — 9:14", ratio: "9 / 14", src: DEFAULT_VIDEO, left: 48, top: 8, rotate: 5 },
-    { label: "HERO VIDEO 5 of 6 — 9:14", ratio: "9 / 14", src: DEFAULT_VIDEO, left: 64, top: 18, rotate: 13 },
-    { label: "HERO VIDEO 6 of 6 — 9:14", ratio: "9 / 14", src: DEFAULT_VIDEO, left: 78, top: 38, rotate: 22 },
+    { label: "HERO VIDEO 1 of 6 — 9:14", ratio: "9 / 14", left: 2, top: 55, rotate: -18 },
+    { label: "HERO VIDEO 2 of 6 — 9:14", ratio: "9 / 14", left: 16, top: 30, rotate: -9 },
+    { label: "HERO VIDEO 3 of 6 — 9:14", ratio: "9 / 14", left: 32, top: 14, rotate: -2 },
+    { label: "HERO VIDEO 4 of 6 — 9:14", ratio: "9 / 14", left: 48, top: 8, rotate: 5 },
+    { label: "HERO VIDEO 5 of 6 — 9:14", ratio: "9 / 14", left: 64, top: 18, rotate: 13 },
+    { label: "HERO VIDEO 6 of 6 — 9:14", ratio: "9 / 14", left: 78, top: 38, rotate: 22 },
   ] as FanCard[],
   // Floating tags (no metrics). Empty the array to hide them.
   badges: [
@@ -141,7 +141,7 @@ export type WhoForCard = {
   text: string;
   tag: string;
   label: string;
-  video: string;
+  key: WhoVideoKey;
 };
 
 export const whoFor = {
@@ -153,7 +153,7 @@ export const whoFor = {
       text: "Want to find a winning hook before betting big? Test 10 ideas at the cost of one influencer video.",
       tag: "AD TESTING",
       label: "WHO · 01 CAMPAIGN TESTERS — 16:9",
-      video: DEFAULT_VIDEO,
+      key: "campaignTesters",
     },
     {
       num: "02",
@@ -161,7 +161,7 @@ export const whoFor = {
       text: "Launching several products at once and need ads fast — without burning runway on shoots.",
       tag: "SAAS · B2B",
       label: "WHO · 02 SAAS FOUNDERS — 16:9",
-      video: DEFAULT_VIDEO,
+      key: "saasFounders",
     },
     {
       num: "03",
@@ -169,7 +169,7 @@ export const whoFor = {
       text: "Launching a new product? Test 5 angles immediately — before committing to one face or one story.",
       tag: "DTC · SHOPIFY",
       label: "WHO · 03 ECOMMERCE BRANDS — 16:9",
-      video: DEFAULT_VIDEO,
+      key: "ecommerceBrands",
     },
     {
       num: "04",
@@ -177,7 +177,7 @@ export const whoFor = {
       text: "Black Friday, Christmas, Valentine's Day — get a full ad set for every sale moment without scrambling for creators.",
       tag: "BFCM · HOLIDAY",
       label: "WHO · 04 SEASONAL CAMPAIGNERS — 16:9",
-      video: DEFAULT_VIDEO,
+      key: "seasonalCampaigners",
     },
   ] as WhoForCard[],
 };
@@ -200,7 +200,7 @@ export type WorkItem = {
   wide: boolean;
   more?: boolean;
   kpi?: { value: string; label: string };
-  video: string;
+  slug: string;
   label: string;
 };
 
@@ -243,7 +243,7 @@ export const work = {
       format: "AI UGC · VISION MEDIA",
       variant: 2,
       wide: false,
-      video: DEFAULT_VIDEO,
+      slug: "01-vision-media-ai-ugc-ad",
       label: "WORK 01",
     },
     {
@@ -256,7 +256,7 @@ export const work = {
       format: "APP AD · AI UGC",
       variant: 3,
       wide: false,
-      video: DEFAULT_VIDEO,
+      slug: "02-nexus-app-ad",
       label: "WORK 02",
     },
     {
@@ -271,7 +271,7 @@ export const work = {
       wide: false,
       more: true,
       kpi: { value: "1.4M", label: "views" },
-      video: DEFAULT_VIDEO,
+      slug: "03-wood-smoked-bbq-kit-fathers-day",
       label: "WORK 03",
     },
     {
@@ -285,7 +285,7 @@ export const work = {
       variant: 1,
       wide: false,
       kpi: { value: "+89%", label: "thumbstop" },
-      video: DEFAULT_VIDEO,
+      slug: "04-sugarlips-the-loyalty-hook",
       label: "WORK 04",
     },
     {
@@ -299,7 +299,7 @@ export const work = {
       variant: 2,
       wide: false,
       kpi: { value: "−38%", label: "CPL" },
-      video: DEFAULT_VIDEO,
+      slug: "05-amerix-cancer-hospital",
       label: "WORK 05",
     },
     {
@@ -313,7 +313,7 @@ export const work = {
       variant: 3,
       wide: false,
       kpi: { value: "+212%", label: "CTR" },
-      video: DEFAULT_VIDEO,
+      slug: "06-ravioli-kit",
       label: "WORK 06",
     },
     {
@@ -328,7 +328,7 @@ export const work = {
       wide: false,
       more: true,
       kpi: { value: "2.7×", label: "ROAS" },
-      video: DEFAULT_VIDEO,
+      slug: "07-lawsharks",
       label: "WORK 07",
     },
     {
@@ -343,7 +343,7 @@ export const work = {
       wide: false,
       more: true,
       kpi: { value: "+154%", label: "CTR" },
-      video: DEFAULT_VIDEO,
+      slug: "08-sugarlips-the-cycle-breaker-hook",
       label: "WORK 08",
     },
     {
@@ -357,7 +357,7 @@ export const work = {
       variant: 3,
       wide: true,
       kpi: { value: "+34%", label: "conversion" },
-      video: DEFAULT_VIDEO,
+      slug: "09-sugarlips-product-infographic-talking-head",
       label: "WORK 09",
     },
     {
@@ -370,7 +370,7 @@ export const work = {
       format: "SAAS · PR SPOT",
       variant: 5,
       wide: false,
-      video: DEFAULT_VIDEO,
+      slug: "10-webarm-erp-api-pr-spot",
       label: "WORK 10",
     },
     {
@@ -384,7 +384,7 @@ export const work = {
       variant: 5,
       wide: false,
       more: true,
-      video: DEFAULT_VIDEO,
+      slug: "11-webarm-erp-api-b-roll",
       label: "WORK 11",
     },
     {
@@ -399,7 +399,7 @@ export const work = {
       wide: false,
       more: true,
       kpi: { value: "4.1×", label: "ROAS at scale" },
-      video: DEFAULT_VIDEO,
+      slug: "12-sugarlips-the-unboxing-hook",
       label: "WORK 12",
     },
     {
@@ -414,7 +414,7 @@ export const work = {
       wide: false,
       more: true,
       kpi: { value: "+178%", label: "CTR" },
-      video: DEFAULT_VIDEO,
+      slug: "13-wood-smoked-bbq-kit-fathers-day",
       label: "WORK 13",
     },
     {
@@ -429,7 +429,7 @@ export const work = {
       wide: false,
       more: true,
       kpi: { value: "3.1×", label: "CTR" },
-      video: DEFAULT_VIDEO,
+      slug: "14-lawsharks-group-chat",
       label: "WORK 14",
     },
     {
@@ -444,7 +444,7 @@ export const work = {
       wide: false,
       more: true,
       kpi: { value: "2.4×", label: "ROAS" },
-      video: DEFAULT_VIDEO,
+      slug: "15-gym-coach-whey-protein-ad",
       label: "WORK 15",
     },
     {
@@ -457,7 +457,7 @@ export const work = {
       format: "FULL INFO · AMAZON LISTING",
       variant: 4,
       wide: true,
-      video: DEFAULT_VIDEO,
+      slug: "16-amazon-full-product-info-video",
       label: "WORK 16",
     },
     {
@@ -470,7 +470,7 @@ export const work = {
       format: "TALKING HEAD · SEEDANCE 2.0",
       variant: 2,
       wide: false,
-      video: DEFAULT_VIDEO,
+      slug: "17-webarm-ksef-talking-head",
       label: "WORK 17",
     },
     {
@@ -484,7 +484,7 @@ export const work = {
       variant: 3,
       wide: false,
       more: true,
-      video: DEFAULT_VIDEO,
+      slug: "18-webarm-erp-api-talking-head",
       label: "WORK 18",
     },
     {
@@ -498,7 +498,7 @@ export const work = {
       variant: 4,
       wide: false,
       more: true,
-      video: DEFAULT_VIDEO,
+      slug: "19-webarm-ksef-b-roll",
       label: "WORK 19",
     },
     {
@@ -511,7 +511,7 @@ export const work = {
       format: "AI UGC · VISION MEDIA",
       variant: 3,
       wide: false,
-      video: DEFAULT_VIDEO,
+      slug: "20-ugc-after-holiday",
       label: "WORK 20",
     },
     {
@@ -524,7 +524,7 @@ export const work = {
       format: "PRODUCT DEMO · SAAS",
       variant: 2,
       wide: true,
-      video: DEFAULT_VIDEO,
+      slug: "21-saas-product-demo",
       label: "WORK 21",
     },
     {
@@ -537,7 +537,7 @@ export const work = {
       format: "HOOK FORMAT · AI UGC",
       variant: 1,
       wide: true,
-      video: DEFAULT_VIDEO,
+      slug: "22-nobody-tells-you-this-hook",
       label: "WORK 22",
     },
     {
@@ -550,7 +550,7 @@ export const work = {
       format: "AI UGC · VISION MEDIA",
       variant: 5,
       wide: false,
-      video: DEFAULT_VIDEO,
+      slug: "23-interview-ad",
       label: "WORK 23",
     },
     {
@@ -563,7 +563,7 @@ export const work = {
       format: "TALKING HEAD · AI UGC",
       variant: 6,
       wide: true,
-      video: DEFAULT_VIDEO,
+      slug: "24-creator-ad-talking-head",
       label: "WORK 24",
     },
   ] as WorkItem[]
@@ -601,6 +601,96 @@ export const results = {
     { value: 10, suffix: "x", label: "cheaper than influencers" },
     { value: 4, suffix: "", label: "languages" },
   ] as { value: number; suffix: string; label: string }[],
+};
+
+export const socialProof = {
+  // Editable social-proof line under the hero CTA.
+  text: "Trusted by 40+ brands & founders",
+  avatars: [
+    { src: "/avatars/a1.svg", alt: "Client 1" },
+    { src: "/avatars/a2.svg", alt: "Client 2" },
+    { src: "/avatars/a3.svg", alt: "Client 3" },
+    { src: "/avatars/a4.svg", alt: "Client 4" },
+    { src: "/avatars/a5.svg", alt: "Client 5" },
+  ] as { src: string; alt: string }[],
+};
+
+// PLACEHOLDER testimonials — replace with real client quotes before launch.
+export const testimonials = {
+  kicker: "TESTIMONIALS",
+  titleBefore: "Loved by ",
+  titleAccent: "founders.",
+  titleAfter: "",
+  cards: [
+    {
+      quote: "Placeholder quote — the first ad paid for itself in a week.",
+      name: "Placeholder Name",
+      role: "DTC Founder",
+      avatar: "/avatars/a1.svg",
+    },
+    {
+      quote: "Placeholder quote — hooks we never would have tested ourselves.",
+      name: "Placeholder Name",
+      role: "E-commerce Owner",
+      avatar: "/avatars/a2.svg",
+    },
+    {
+      quote: "Placeholder quote — turnaround was genuinely 72 hours.",
+      name: "Placeholder Name",
+      role: "SaaS Marketer",
+      avatar: "/avatars/a3.svg",
+    },
+    {
+      quote: "Placeholder quote — our CTR doubled on the second batch.",
+      name: "Placeholder Name",
+      role: "Shopify Merchant",
+      avatar: "/avatars/a4.svg",
+    },
+    {
+      quote: "Placeholder quote — feels like an in-house creative team.",
+      name: "Placeholder Name",
+      role: "Brand Manager",
+      avatar: "/avatars/a5.svg",
+    },
+    {
+      quote: "Placeholder quote — cheapest testing loop we have ever run.",
+      name: "Placeholder Name",
+      role: "Growth Lead",
+      avatar: "/avatars/a1.svg",
+    },
+  ] as { quote: string; name: string; role: string; avatar: string }[],
+};
+
+// PLACEHOLDER FAQ answers — edit freely in this file.
+export const faq = {
+  kicker: "FAQ",
+  title: "Questions, answered.",
+  items: [
+    {
+      q: "Are the creators real people?",
+      a: "Placeholder answer — every creator you see is AI-generated, licensed for commercial ad use on any platform.",
+    },
+    {
+      q: "How fast do I get my ads?",
+      a: "Placeholder answer — first drafts land within 72 hours of your brief, in most cases.",
+    },
+    {
+      q: "How many revisions are included?",
+      a: "Placeholder answer — every package includes revisions so the final cut feels on-brand.",
+    },
+    {
+      q: "Can I use the ads on any platform?",
+      a: "Placeholder answer — yes, you get 9:16 and 16:9 cuts ready for TikTok, Reels, Shorts and Meta.",
+    },
+    {
+      q: "Do you write the scripts?",
+      a: "Placeholder answer — yes, hooks and scripts are written in-house from your brief.",
+    },
+    {
+      q: "What do you need from me to start?",
+      a: "Placeholder answer — your product, audience and the vibe you want. Ten minutes, tops.",
+    },
+  ] as { q: string; a: string }[],
 };
 
 export const contact = {
