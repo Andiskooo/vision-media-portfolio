@@ -1,5 +1,6 @@
 import { hero } from "@/lib/content";
 import { HeroFan } from "@/components/HeroFan";
+import Magnetic from "@/components/Magnetic";
 
 function Arrow() {
   return (
@@ -49,10 +50,12 @@ export function Hero() {
             <p className="lede hero-fade">{hero.lede}</p>
             <p className="hero-support hero-fade">{hero.support}</p>
             <div className="hero-fade-cta flex flex-wrap items-center gap-3">
-              <a href={hero.primary.href} className="btn btn-primary">
-                <Calendar />
-                {hero.primary.label}
-              </a>
+              <Magnetic>
+                <a href={hero.primary.href} className="btn btn-primary">
+                  <Calendar />
+                  {hero.primary.label}
+                </a>
+              </Magnetic>
               <a href={hero.secondary.href} className="btn btn-ghost">
                 {hero.secondary.label}
                 <Arrow />

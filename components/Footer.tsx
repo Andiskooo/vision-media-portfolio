@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 export default function Footer() {
   return (
     <footer className="site-footer reveal">
+      <div className="grain" aria-hidden="true" />
       <div className="wrap sf-row">
         <div className="sf-col">
           <Logo variant="white" />

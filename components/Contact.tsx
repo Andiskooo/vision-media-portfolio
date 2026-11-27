@@ -1,10 +1,30 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { contact } from "@/lib/content";
 import Reveal from "./Reveal";
 import SocialChips from "./SocialChips";
 
 export default function Contact() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const onMove = (e: MouseEvent) => {
+      const r = section.getBoundingClientRect();
+      section.style.setProperty("--x", `${e.clientX - r.left}px`);
+      section.style.setProperty("--y", `${e.clientY - r.top}px`);
+    };
+    section.addEventListener("mousemove", onMove, { passive: true });
+    return () => section.removeEventListener("mousemove", onMove);
+  }, []);
+
   return (
-    <section id="contact">
+    <section id="contact" ref={sectionRef}>
+      <div className="contact-spotlight" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
       <div className="wrap">
         <Reveal>
           <div className="section-label">

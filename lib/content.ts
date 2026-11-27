@@ -186,11 +186,14 @@ export type WorkPlatform = "meta" | "amazon" | "tiktok";
 
 export type WorkFilter = "all" | WorkPlatform;
 
+export type WorkCategory = "ugc" | "product" | "app" | "lifestyle";
+
 export type WorkItem = {
   id: string;
   title: string;
   sub: string;
   platform: WorkPlatform;
+  category: WorkCategory;
   tag: string;
   format: string;
   variant: 1 | 2 | 3 | 4 | 5 | 6;
@@ -207,11 +210,12 @@ export const platformNames: Record<WorkPlatform, string> = {
   tiktok: "TikTok",
 };
 
-export const workFilters: { id: WorkFilter; label: string }[] = [
+export const workFilters: { id: WorkCategory | "all"; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "meta", label: "Meta" },
-  { id: "amazon", label: "Amazon" },
-  { id: "tiktok", label: "TikTok" },
+  { id: "ugc", label: "UGC" },
+  { id: "product", label: "Product" },
+  { id: "app", label: "App launch" },
+  { id: "lifestyle", label: "Lifestyle" },
 ];
 
 export const work = {
@@ -231,6 +235,7 @@ export const work = {
   cards: [
     {
       id: "01",
+      category: "ugc",
       title: "Vision Media — AI UGC Ad",
       sub: "Creator-style · AI generated",
       platform: "meta",
@@ -243,6 +248,7 @@ export const work = {
     },
     {
       id: "02",
+      category: "app",
       title: "Nexus — App Ad",
       sub: "App launch · Meta feed",
       platform: "meta",
@@ -255,6 +261,7 @@ export const work = {
     },
     {
       id: "03",
+      category: "lifestyle",
       title: "Wood Smoked BBQ kit — Father's Day",
       sub: "Honest Father's Review · Realistic",
       platform: "meta",
@@ -269,6 +276,7 @@ export const work = {
     },
     {
       id: "04",
+      category: "ugc",
       title: "SugarLips — \"The Loyalty Hook\"",
       sub: "Honest review",
       platform: "tiktok",
@@ -282,6 +290,7 @@ export const work = {
     },
     {
       id: "05",
+      category: "lifestyle",
       title: "Amerix Cancer Hospital",
       sub: "Clinic Ad",
       platform: "tiktok",
@@ -295,6 +304,7 @@ export const work = {
     },
     {
       id: "06",
+      category: "product",
       title: "Ravioli Kit",
       sub: "Cold-press launch",
       platform: "meta",
@@ -308,6 +318,7 @@ export const work = {
     },
     {
       id: "07",
+      category: "ugc",
       title: "LAWSHARKS",
       sub: "\"Realistic Crash\"",
       platform: "meta",
@@ -322,6 +333,7 @@ export const work = {
     },
     {
       id: "08",
+      category: "ugc",
       title: "SugarLips — \"The Cycle Breaker Hook\"",
       sub: "Honest review format",
       platform: "tiktok",
@@ -336,6 +348,7 @@ export const work = {
     },
     {
       id: "09",
+      category: "product",
       title: "SugarLips — Product Infographic + Talking head",
       sub: "Amazon listing · A+ content",
       platform: "amazon",
@@ -349,6 +362,7 @@ export const work = {
     },
     {
       id: "10",
+      category: "app",
       title: "WebArm ERP API — PR Spot",
       sub: "SaaS launch · Meta feed",
       platform: "meta",
@@ -361,6 +375,7 @@ export const work = {
     },
     {
       id: "11",
+      category: "app",
       title: "WebArm ERP API — B-roll",
       sub: "Product motion · Meta feed",
       platform: "meta",
@@ -374,6 +389,7 @@ export const work = {
     },
     {
       id: "12",
+      category: "ugc",
       title: "SugarLips — \"The Unboxing Hook\"",
       sub: "Honest review",
       platform: "tiktok",
@@ -388,6 +404,7 @@ export const work = {
     },
     {
       id: "13",
+      category: "lifestyle",
       title: "Wood Smoked BBQ kit - Father's Day",
       sub: "Personal review",
       platform: "meta",
@@ -402,6 +419,7 @@ export const work = {
     },
     {
       id: "14",
+      category: "ugc",
       title: "LAWSHARKS — \"Group Chat\"",
       sub: "iMessage-style viral hook",
       platform: "meta",
@@ -416,6 +434,7 @@ export const work = {
     },
     {
       id: "15",
+      category: "lifestyle",
       title: "Gym Coach — Whey Protein Ad",
       sub: "Coach testimonial · Reels",
       platform: "meta",
@@ -430,6 +449,7 @@ export const work = {
     },
     {
       id: "16",
+      category: "product",
       title: "Amazon — Full Product Info Video",
       sub: "Amazon listing · Full info",
       platform: "amazon",
@@ -442,6 +462,7 @@ export const work = {
     },
     {
       id: "17",
+      category: "app",
       title: "WebArm KSeF — Talking Head",
       sub: "SaaS launch · e-invoicing",
       platform: "meta",
@@ -454,6 +475,7 @@ export const work = {
     },
     {
       id: "18",
+      category: "app",
       title: "WebArm ERP API — Talking Head",
       sub: "SaaS launch · developer product",
       platform: "meta",
@@ -467,6 +489,7 @@ export const work = {
     },
     {
       id: "19",
+      category: "app",
       title: "WebArm KSeF — B-roll",
       sub: "Product motion · Meta feed",
       platform: "meta",
@@ -480,6 +503,7 @@ export const work = {
     },
     {
       id: "20",
+      category: "ugc",
       title: "UGC \"After Holiday\"",
       sub: "Creator-style · AI generated",
       platform: "meta",
@@ -492,6 +516,7 @@ export const work = {
     },
     {
       id: "21",
+      category: "app",
       title: "SaaS Product Demo",
       sub: "Walkthrough · Meta feed",
       platform: "meta",
@@ -504,6 +529,7 @@ export const work = {
     },
     {
       id: "22",
+      category: "ugc",
       title: "\"Nobody Tells You This\" Hook",
       sub: "Viral hook · Horizontal",
       platform: "tiktok",
@@ -516,6 +542,7 @@ export const work = {
     },
     {
       id: "23",
+      category: "ugc",
       title: "Interview Ad",
       sub: "Hook format · Meta feed",
       platform: "meta",
@@ -528,6 +555,7 @@ export const work = {
     },
     {
       id: "24",
+      category: "ugc",
       title: "Creator Ad — Talking Head",
       sub: "AI UGC · Horizontal format",
       platform: "meta",
@@ -539,6 +567,40 @@ export const work = {
       label: "WORK 24",
     },
   ] as WorkItem[]
+};
+
+export const howItWorks = {
+  kicker: "HOW IT WORKS",
+  titleBefore: "From brief to ads ",
+  titleAccent: "in 72 hours.",
+  titleAfter: "",
+  steps: [
+    {
+      num: "01",
+      title: "Send your brief",
+      text: "Product, audience and the vibe you want. 10 minutes, tops.",
+    },
+    {
+      num: "02",
+      title: "We script & generate",
+      text: "Hooks, scripts and AI creators produced and edited in-house.",
+    },
+    {
+      num: "03",
+      title: "Get ready-to-run ads",
+      text: "Formatted for TikTok, Reels and Shorts, with revisions included.",
+    },
+  ] as { num: string; title: string; text: string }[],
+};
+
+export const results = {
+  kicker: "RESULTS",
+  stats: [
+    { value: 120, suffix: "+", label: "ads delivered" },
+    { value: 72, suffix: "h", label: "average turnaround" },
+    { value: 10, suffix: "x", label: "cheaper than influencers" },
+    { value: 4, suffix: "", label: "languages" },
+  ] as { value: number; suffix: string; label: string }[],
 };
 
 export const contact = {

@@ -2,7 +2,9 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import Why from "@/components/Why";
+import HowItWorks from "@/components/HowItWorks";
 import Work from "@/components/Work";
+import Results from "@/components/Results";
 import Contact from "@/components/Contact";
 import Newsletter from "@/components/Newsletter";
 import DealStrip from "@/components/DealStrip";
@@ -16,7 +18,9 @@ export default function Home() {
         <Hero />
         <Marquee />
         <Why />
+        <HowItWorks />
         <Work />
+        <Results />
         <Contact />
         <Newsletter />
         <DealStrip />

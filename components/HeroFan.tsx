@@ -43,6 +43,9 @@ export function HeroFan() {
             cardRefs.current[i] = el;
           }}
           className="fan-card"
+          data-video-src={card.src}
+          data-video-title={card.label}
+          data-video-category="AI UGC"
           style={
             {
               "--l": `${card.left}%`,

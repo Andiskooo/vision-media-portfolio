@@ -1,5 +1,6 @@
 import { why } from "@/lib/content";
 import Reveal from "./Reveal";
+import SplitWords from "./SplitWords";
 import WhoFor from "./WhoFor";
 
 export default function Why() {
@@ -17,10 +18,16 @@ export default function Why() {
         </Reveal>
         <Reveal delay={1}>
           <h2 className="h-display h-2">
-            <span className="why-line">{why.titleLine1}</span>
             <span className="why-line">
-              <span className="accent">{why.titleAccent}</span>
-              {why.titleRest}
+              <SplitWords parts={[{ text: why.titleLine1 }]} />
+            </span>
+            <span className="why-line">
+              <SplitWords
+                parts={[
+                  { text: why.titleAccent, accent: true },
+                  { text: why.titleRest },
+                ]}
+              />
             </span>
           </h2>
         </Reveal>

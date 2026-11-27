@@ -5,35 +5,101 @@ import {
   work,
   workFilters,
   platformNames,
-  type WorkFilter,
+  type WorkCategory,
   type WorkItem,
 } from "@/lib/content";
-import VideoSlot from "./VideoSlot";
 import Reveal from "./Reveal";
+import SplitWords from "./SplitWords";
 import SocialChips from "./SocialChips";
 import { useDealCountdown } from "./useDealCountdown";
+import { openVideoLightbox, type LightboxItem } from "./VideoLightbox";
 
-function matches(card: WorkItem, filter: WorkFilter): boolean {
-  return filter === "all" || card.platform === filter;
+type CategoryFilter = WorkCategory | "all";
+
+function matches(card: WorkItem, filter: CategoryFilter): boolean {
+  return filter === "all" || card.category === filter;
 }
 
 function labelFor(card: WorkItem): string {
   return `WORK ${card.id}`;
 }
 
+function GridVideo({
+  src,
+  ratio,
+  label,
+}: {
+  src: string;
+  ratio: string;
+  label: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!fine) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) void el.play().catch(() => {});
+            else el.pause();
+          }
+        },
+        { threshold: 0.6 },
+      );
+      io.observe(el);
+      return () => io.disconnect();
+    }
+    const box = el.closest(".frame") ?? el.parentElement;
+    if (!box) return;
+    const onEnter = () => void el.play().catch(() => {});
+    const onLeave = () => el.pause();
+    box.addEventListener("mouseenter", onEnter);
+    box.addEventListener("mouseleave", onLeave);
+    return () => {
+      box.removeEventListener("mouseenter", onEnter);
+      box.removeEventListener("mouseleave", onLeave);
+    };
+  }, [src]);
+
+  return (
+    <>
+      <video
+        ref={videoRef}
+        src={src}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-label={label}
+        onLoadedData={() => setReady(true)}
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (barRef.current && v.duration) {
+            barRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+          }
+        }}
+        className={`grid-video${ready ? " is-ready" : ""}`}
+        style={{ aspectRatio: ratio }}
+      />
+      <span ref={barRef} className="v-progress" aria-hidden="true" />
+    </>
+  );
+}
+
 export default function Work() {
-  const [filter, setFilter] = useState<WorkFilter>("all");
+  const [filter, setFilter] = useState<CategoryFilter>("all");
   const [expanded, setExpanded] = useState(false);
   const [concealed, setConcealed] = useState<string[]>([]);
   const [dimmed, setDimmed] = useState<string[]>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
   const deal = useDealCountdown();
 
-  const openCard: WorkItem | null =
-    work.cards.find((c) => c.id === openId) ?? null;
-
-  function applyFilter(next: WorkFilter) {
+  function applyFilter(next: CategoryFilter) {
     setFilter(next);
     if (timer.current !== null) {
       window.clearTimeout(timer.current);
@@ -61,6 +127,29 @@ export default function Work() {
       setDimmed(gone);
       timer.current = null;
     }, 300);
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          document
+            .querySelectorAll("#work .grid-work .card:not(.is-gone)")
+            .forEach((el, i) => {
+              (el as HTMLElement).animate(
+                [
+                  { opacity: 0, transform: "scale(0.96)" },
+                  { opacity: 1, transform: "scale(1)" },
+                ],
+                {
+                  duration: 450,
+                  delay: i * 40,
+                  easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+                  fill: "backwards",
+                },
+              );
+            });
+        }),
+      );
+    }
   }
 
   useEffect(
@@ -69,20 +158,6 @@ export default function Work() {
     },
     [],
   );
-
-  useEffect(() => {
-    if (!openCard) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenId(null);
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [openCard]);
 
   const visible = work.cards.filter((c) => matches(c, filter));
   const paged =
@@ -95,7 +170,22 @@ export default function Work() {
 
   function openModal(e: MouseEvent, id: string) {
     e.preventDefault();
-    setOpenId(id);
+    (e.nativeEvent as unknown as { vmHandled?: boolean }).vmHandled = true;
+    const list: LightboxItem[] = paged.map((c) => ({
+      src: c.video,
+      title: c.title,
+      category: platformNames[c.platform],
+    }));
+    openVideoLightbox({
+      src: paged.find((c) => c.id === id)?.video ?? "",
+      title: paged.find((c) => c.id === id)?.title ?? "",
+      category: platformNames[paged.find((c) => c.id === id)?.platform ?? "meta"],
+      playlist: list,
+      index: Math.max(
+        0,
+        paged.findIndex((c) => c.id === id),
+      ),
+    });
   }
 
   function cardClass(c: WorkItem): string {
@@ -122,9 +212,13 @@ export default function Work() {
           <div className="work-head">
             <Reveal delay={1}>
               <h2 className="work-title">
-                {work.titleBefore}
-                <span className="accent">{work.titleAccent}</span>
-                {work.titleAfter}
+                <SplitWords
+                  parts={[
+                    { text: work.titleBefore },
+                    { text: work.titleAccent, accent: true },
+                    { text: work.titleAfter },
+                  ]}
+                />
               </h2>
             </Reveal>
           </div>
@@ -141,7 +235,7 @@ export default function Work() {
                     role="tab"
                     aria-selected={filter === f.id}
                     onClick={() => applyFilter(f.id)}
-                    className={`wf-pill${filter === f.id ? " is-active" : ""}`}
+                    className={`wf-pill wf-cat${filter === f.id ? " is-active" : ""}`}
                   >
                     {f.label}
                   </button>
@@ -159,12 +253,16 @@ export default function Work() {
                 className={`${cardClass(c)} reveal${i % 3 === 1 ? " d1" : i % 3 === 2 ? " d2" : ""}`}
                 aria-label={`${c.title} — ${platformNames[c.platform]}`}
               >
-                  <span className={`frame fv${c.variant}`}>
-                    <VideoSlot
+                  <span
+                    className={`frame fv${c.variant}`}
+                    data-video-src={c.video}
+                    data-video-title={c.title}
+                    data-video-category={platformNames[c.platform]}
+                  >
+                    <GridVideo
                       label={labelFor(c)}
                       ratio={c.wide ? "16 / 9" : "4 / 5"}
                       src={c.video}
-                      playMode="hover"
                     />
                     <span className="tag">{c.tag}</span>
                     <span className="play" aria-hidden="true">
@@ -251,11 +349,10 @@ export default function Work() {
                 aria-label={`${c.title} — ${platformNames[c.platform]}`}
               >
                 <span className={`mframe fv${c.variant}`}>
-                  <VideoSlot
+                  <GridVideo
                     label={labelFor(c)}
                     ratio="4 / 5"
                     src={c.video}
-                    playMode="hover"
                   />
                   <span className="mplay" aria-hidden="true">
                     <span className="mplay-tri" />
@@ -274,11 +371,10 @@ export default function Work() {
                 aria-label={`${c.title} — ${platformNames[c.platform]}`}
               >
                 <span className={`mframe fv${c.variant}`}>
-                  <VideoSlot
+                  <GridVideo
                     label={labelFor(c)}
                     ratio="16 / 9"
                     src={c.video}
-                    playMode="hover"
                   />
                   <span className="mplay" aria-hidden="true">
                     <span className="mplay-tri" />
@@ -291,52 +387,6 @@ export default function Work() {
           </div>
         </div>
       </div>
-
-      {openCard && (
-        <div
-          className="wm-overlay"
-          onClick={() => setOpenId(null)}
-          role="presentation"
-        >
-          <div
-            className={`wm-player${openCard.wide ? " is-wide" : ""}`}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label={openCard.title}
-          >
-            <button
-              type="button"
-              className="wm-close"
-              onClick={() => setOpenId(null)}
-              aria-label="Close video"
-              autoFocus
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3 3l10 10M13 3 3 13"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-            <video
-              className="wm-video"
-              src={openCard.video}
-              controls
-              autoPlay
-              playsInline
-            />
-          </div>
-        </div>
-      )}
     </section>
   );
 }

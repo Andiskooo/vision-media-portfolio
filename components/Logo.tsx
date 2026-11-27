@@ -23,11 +23,14 @@ export default function Logo({ variant = "teal", priority = false }: LogoProps) 
       />
       <span
         style={{
-          fontFamily: "var(--f-body)",
-          fontWeight: 600,
-          fontSize: 15,
-          letterSpacing: "-0.01em",
-          color: isWhite ? "rgba(255,255,255,.85)" : "#111",
+          fontFamily: "var(--f-brand)",
+          fontWeight: 900,
+          fontStyle: "italic",
+          fontSize: 17,
+          letterSpacing: "-0.03em",
+          textTransform: "uppercase",
+          lineHeight: 1,
+          color: isWhite ? "#fff" : "#111",
         }}
       >
         Vision Media

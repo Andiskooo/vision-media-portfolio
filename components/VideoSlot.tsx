@@ -13,6 +13,7 @@ type VideoSlotProps = {
   dimLabel?: boolean;
   /** "visible" plays while on screen (default). "hover" plays only while the pointer is over the slot on devices with a real hover pointer; touch devices fall back to "visible". */
   playMode?: "visible" | "hover";
+  preload?: "none" | "metadata" | "auto";
 };
 
 export function VideoSlot({
@@ -23,6 +24,7 @@ export function VideoSlot({
   blurred = false,
   dimLabel = false,
   playMode = "visible",
+  preload = "none",
 }: VideoSlotProps) {
   const source = src && src.length > 0 ? src : DEFAULT_VIDEO;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -90,7 +92,7 @@ export function VideoSlot({
           autoPlay={playMode !== "hover"}
           loop
           playsInline
-          preload="metadata"
+          preload={preload}
           onError={() => setFailed(true)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
             blurred ? "scale-[1.08] blur-[6px]" : ""
