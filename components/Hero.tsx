@@ -1,0 +1,68 @@
+import { hero } from "@/lib/content";
+import { HeroFan } from "@/components/HeroFan";
+
+function Arrow() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M5 12h14M13 5l7 7-7 7" />
+    </svg>
+  );
+}
+
+function Calendar() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+
+export function Hero() {
+  return (
+    <header id="top" className="hero">
+      <div className="wrap hero-wrap">
+        <div className="hero-top">
+          <span className="hero-kicker">{hero.kickerLeft}</span>
+          <span className="hero-kicker">{hero.kickerRight}</span>
+        </div>
+
+        <h1 className="h-display h-1">
+          <span className="hero-line block overflow-hidden">
+            <span>{hero.line1}</span>
+          </span>
+          <span className="hero-line l2 block overflow-hidden">
+            <span>
+              {hero.line2Before}
+              <span className="text-accent">{hero.line2Accent}</span>
+              {hero.line2After}
+            </span>
+          </span>
+          <span className="hero-line l3 block overflow-hidden">
+            <span>{hero.line3}</span>
+          </span>
+        </h1>
+
+        <div className="hero-stage">
+          <HeroFan />
+          <div className="hero-foot">
+            <p className="lede hero-fade">{hero.lede}</p>
+            <p className="hero-support hero-fade">{hero.support}</p>
+            <div className="hero-fade-cta flex flex-wrap items-center gap-3">
+              <a href={hero.primary.href} className="btn btn-primary">
+                <Calendar />
+                {hero.primary.label}
+              </a>
+              <a href={hero.secondary.href} className="btn btn-ghost">
+                {hero.secondary.label}
+                <Arrow />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export default Hero;
