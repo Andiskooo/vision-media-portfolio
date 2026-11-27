@@ -1,15 +1,12 @@
 import { footer } from "@/lib/content";
+import Logo from "@/components/Logo";
 
 export default function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer reveal">
       <div className="wrap sf-row">
         <div className="sf-col">
-          <span aria-hidden="true" className="sf-mark">
-            <span className="sf-dot" aria-hidden="true" />
-            <span className="sf-hi" aria-hidden="true" />
-          </span>
-          <b>{footer.word}</b>
+          <Logo variant="white" />
           <span>{footer.copyright}</span>
         </div>
         <nav className="sf-col sf-links" aria-label="Footer">

@@ -66,7 +66,7 @@ export const nav = {
 
 export const hero = {
   kickerLeft: "AI UGC + PRODUCT ADS",
-  kickerRight: "KOSOVO / WORKING WORLDWIDE",
+  kickerRight: "KOSOVO / WORLDWIDE REMOTE",
   line1: "Ads that feel real,",
   line2Before: "",
   line2Accent: "made in days,",
@@ -553,7 +553,7 @@ export const contact = {
   reply: "↩ REPLY WITHIN 2 HOURS",
   leftLabel: "Message me directly — pick your platform.",
   rows: [
-    { dt: "Location", dd: "Warsaw / Worldwide remote" },
+    { dt: "Location", dd: "Kosovo / Worldwide remote" },
     { dt: "Response", dd: "Usually within 2 hours." },
   ] as { dt: string; dd: string }[],
   availability: "Currently booking — 2 free slots",
@@ -572,7 +572,7 @@ export const socials: SocialLink[] = [
   { label: "Messenger", href: "#", brand: "#0084ff" },
   { label: "Email", href: "#", brand: "#ea4335" },
   { label: "Instagram DM", href: "#", brand: "#e1306c" },
-  { label: "Book a free call", href: "#contact", brand: "#d24034", book: true },
+  { label: "Book a free call", href: "#contact", brand: "#0f9d8f", book: true },
 ];
 
 export const newsletter = {
@@ -603,5 +603,5 @@ export const footer = {
     { label: "Privacy", href: "#" },
     { label: "Terms", href: "#" },
   ] as { label: string; href: string }[],
-  right: "AI UGC Studio · Worldwide Remote",
+  right: "AI UGC Studio · Kosovo / Worldwide Remote",
 };

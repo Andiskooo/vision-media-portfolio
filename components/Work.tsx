@@ -120,7 +120,7 @@ export default function Work() {
             </div>
           </Reveal>
           <div className="work-head">
-            <Reveal>
+            <Reveal delay={1}>
               <h2 className="work-title">
                 {work.titleBefore}
                 <span className="accent">{work.titleAccent}</span>
@@ -129,35 +129,36 @@ export default function Work() {
             </Reveal>
           </div>
           <div className="work-row">
-            <Reveal>
+            <Reveal delay={2}>
               <p className="lede work-lede">{work.lede}</p>
             </Reveal>
-            <div className="work-filters" role="tablist" aria-label="Filter work">
-              {workFilters.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === f.id}
-                  onClick={() => applyFilter(f.id)}
-                  className={`wf-pill${filter === f.id ? " is-active" : ""}`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
+            <Reveal delay={2}>
+              <div className="work-filters" role="tablist" aria-label="Filter work">
+                {workFilters.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === f.id}
+                    onClick={() => applyFilter(f.id)}
+                    className={`wf-pill${filter === f.id ? " is-active" : ""}`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </Reveal>
           </div>
 
-          <Reveal>
-            <div className="grid-work">
-              {work.cards.map((c) => (
-                <a
-                  key={c.id}
-                  href={`#work-${c.id}`}
-                  onClick={(e) => openModal(e, c.id)}
-                  className={cardClass(c)}
-                  aria-label={`${c.title} — ${platformNames[c.platform]}`}
-                >
+          <div className="grid-work">
+            {work.cards.map((c, i) => (
+              <a
+                key={c.id}
+                href={`#work-${c.id}`}
+                onClick={(e) => openModal(e, c.id)}
+                className={`${cardClass(c)} reveal${i % 3 === 1 ? " d1" : i % 3 === 2 ? " d2" : ""}`}
+                aria-label={`${c.title} — ${platformNames[c.platform]}`}
+              >
                   <span className={`frame fv${c.variant}`}>
                     <VideoSlot
                       label={labelFor(c)}
@@ -185,11 +186,11 @@ export default function Work() {
                   </span>
                 </a>
               ))}
-            </div>
-          </Reveal>
+          </div>
 
           {showToggle && (
-            <div className="work-more">
+            <Reveal>
+              <div className="work-more">
               <button
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
@@ -214,20 +215,23 @@ export default function Work() {
                   />
                 </svg>
               </button>
-            </div>
+              </div>
+            </Reveal>
           )}
 
-          <div className="social-msg">
-            <p className="social-label">{work.socialLabel}</p>
-            <SocialChips tone="light" />
-            {!deal.expired && (
-              <p className="deal-note">
-                <span aria-hidden="true">{work.deal.arrow}</span>{" "}
-                <b>{work.deal.off}</b> {work.deal.text} {work.deal.dash}{" "}
-                <span className="deal-clock">{deal.mmss}</span>
-              </p>
-            )}
-          </div>
+          <Reveal>
+            <div className="social-msg">
+              <p className="social-label">{work.socialLabel}</p>
+              <SocialChips tone="light" />
+              {!deal.expired && (
+                <p className="deal-note">
+                  <span aria-hidden="true">{work.deal.arrow}</span>{" "}
+                  <b>{work.deal.off}</b> {work.deal.text} {work.deal.dash}{" "}
+                  <span className="deal-clock">{deal.mmss}</span>
+                </p>
+              )}
+            </div>
+          </Reveal>
         </div>
 
         <div className="work-mobile">

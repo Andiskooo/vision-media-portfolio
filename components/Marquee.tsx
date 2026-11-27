@@ -3,7 +3,7 @@ import { marqueeItems } from "@/lib/content";
 export default function Marquee() {
   const doubled = [...marqueeItems, ...marqueeItems];
   return (
-    <div className="marquee" aria-label="AI tools">
+    <div className="marquee reveal" aria-label="AI tools">
       <div className="marquee-track">
         {[0, 1].map((half) => (
           <div

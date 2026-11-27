@@ -24,7 +24,7 @@ export default function Why() {
             </span>
           </h2>
         </Reveal>
-        <Reveal delay={3}>
+        <Reveal delay={2}>
           <div className="cost-compare">
             <div className="cc-side bad">
               <p className="cc-label">{why.bad.label}</p>

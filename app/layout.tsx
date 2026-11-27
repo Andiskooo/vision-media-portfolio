@@ -5,6 +5,7 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import { hero } from "@/lib/content";
+import RevealObserver from "@/components/RevealObserver";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -38,7 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
-      <body className="font-body min-h-full antialiased">{children}</body>
+      <body className="font-body min-h-full antialiased">
+        <RevealObserver />
+        {children}
+      </body>
     </html>
   );
 }

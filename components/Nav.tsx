@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { nav } from "@/lib/content";
+import Logo from "@/components/Logo";
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
@@ -22,25 +23,7 @@ export default function Nav() {
           className="flex items-center justify-between rounded-full border bg-white/85 py-[10px] pr-[14px] pl-[22px] shadow-[0_8px_24px_-16px_rgba(0,0,0,0.12)] backdrop-blur-[18px] backdrop-saturate-[140%]"
           style={{ borderColor: "var(--line)" }}
         >
-          <a
-            href="#top"
-            className="flex shrink-0 items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap"
-          >
-            <span
-              aria-hidden="true"
-              className="relative block h-6 w-6 rounded-[7px] bg-[#111]"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute top-[7px] left-[7px] block h-[10px] w-[10px] rounded-full bg-[#d24034]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute top-[5px] right-[5px] block h-[5px] w-[5px] rounded-full bg-white"
-              />
-            </span>
-            {nav.brand}
-          </a>
+          <Logo variant="teal" priority />
 
           <div className="hidden items-center gap-1 min-[881px]:flex">
             {nav.links.map((l) => (
@@ -70,7 +53,7 @@ export default function Nav() {
             </button>
             <a
               href={nav.cta.href}
-              className="inline-flex h-[41px] shrink-0 items-center gap-2 rounded-full bg-[#111] px-4 text-[14px] font-medium whitespace-nowrap text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#d24034]"
+              className="inline-flex h-[41px] shrink-0 items-center gap-2 rounded-full bg-[#111] px-4 text-[14px] font-medium whitespace-nowrap text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-(--accent)"
             >
               {nav.cta.label}
               <svg
