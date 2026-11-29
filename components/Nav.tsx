@@ -14,9 +14,23 @@ export default function Nav() {
 
   function goTo(hash: string) {
     setOpen(false);
-    const lenis = (window as unknown as { __lenis?: { scrollTo: (t: string, o?: object) => void } }).__lenis;
-    if (lenis) lenis.scrollTo(hash, { offset: -90 });
-    else document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
+    const el = document.querySelector(hash) as HTMLElement | null;
+    if (!el) return;
+    const lenis = (window as unknown as { __lenis?: { scrollTo: (t: unknown, o?: object) => void } }).__lenis;
+    if (lenis) {
+      try {
+        lenis.scrollTo(el, { offset: -90, duration: 1.2 });
+      } catch {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    } else {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    try {
+      window.history.pushState(null, "", hash);
+    } catch {
+      /* ignore */
+    }
   }
 
   useEffect(() => {

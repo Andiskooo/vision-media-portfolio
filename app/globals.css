@@ -2372,6 +2372,11 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
+/* Anchor offset for fixed nav (native fallback path) */
+section[id],
+header[id] {
+  scroll-margin-top: 90px;
+}
 
 /* Scroll progress */
 .scroll-progress {
@@ -2587,7 +2592,7 @@ textarea {
   }
 }
 
-/* Work grid video */
+/* Work grid video - poster shows sharp immediately, video plays on hover */
 .grid-video {
   position: absolute;
   inset: 0;
@@ -2596,8 +2601,6 @@ textarea {
   object-fit: cover;
   display: block;
   background: #111;
-  filter: blur(12px);
-  transition: filter 0.6s ease;
 }
 .grid-video.is-ready {
   filter: none;
