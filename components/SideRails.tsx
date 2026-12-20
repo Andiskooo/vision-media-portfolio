@@ -6,10 +6,8 @@ const SECTIONS = [
   { id: "why", num: "01" },
   { id: "how", num: "02" },
   { id: "work", num: "03" },
-  { id: "testimonials", num: "04" },
-  { id: "results", num: "05" },
-  { id: "faq", num: "06" },
-  { id: "contact", num: "07" },
+  { id: "faq", num: "04" },
+  { id: "contact", num: "05" },
 ];
 
 export default function SideRails() {

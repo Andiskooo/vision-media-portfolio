@@ -4,8 +4,6 @@ import Marquee from "@/components/Marquee";
 import Why from "@/components/Why";
 import HowItWorks from "@/components/HowItWorks";
 import Work from "@/components/Work";
-import Testimonials from "@/components/Testimonials";
-import Results from "@/components/Results";
 import Faq from "@/components/Faq";
 import Contact from "@/components/Contact";
 import Newsletter from "@/components/Newsletter";
@@ -22,8 +20,6 @@ export default function Home() {
         <Why />
         <HowItWorks />
         <Work />
-        <Testimonials />
-        <Results />
         <Faq />
         <Contact />
         <Newsletter />

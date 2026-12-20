@@ -525,62 +525,6 @@ export const howItWorks = {
   ] as { num: string; title: string; text: string }[],
 };
 
-export const results = {
-  kicker: "RESULTS",
-  stats: [
-    { value: 120, suffix: "+", label: "ads delivered" },
-    { value: 72, suffix: "h", label: "average turnaround" },
-    { value: 10, suffix: "x", label: "cheaper than influencers" },
-    { value: 4, suffix: "", label: "languages" },
-  ] as { value: number; suffix: string; label: string }[],
-};
-
-// PLACEHOLDER testimonials — replace with real client quotes before launch.
-export const testimonials = {
-  kicker: "TESTIMONIALS",
-  titleBefore: "Loved by ",
-  titleAccent: "founders.",
-  titleAfter: "",
-  cards: [
-    {
-      quote: "Placeholder quote — the first ad paid for itself in a week.",
-      name: "Placeholder Name",
-      role: "DTC Founder",
-      avatar: "/avatars/a1.svg",
-    },
-    {
-      quote: "Placeholder quote — hooks we never would have tested ourselves.",
-      name: "Placeholder Name",
-      role: "E-commerce Owner",
-      avatar: "/avatars/a2.svg",
-    },
-    {
-      quote: "Placeholder quote — turnaround was genuinely 72 hours.",
-      name: "Placeholder Name",
-      role: "SaaS Marketer",
-      avatar: "/avatars/a3.svg",
-    },
-    {
-      quote: "Placeholder quote — our CTR doubled on the second batch.",
-      name: "Placeholder Name",
-      role: "Shopify Merchant",
-      avatar: "/avatars/a4.svg",
-    },
-    {
-      quote: "Placeholder quote — feels like an in-house creative team.",
-      name: "Placeholder Name",
-      role: "Brand Manager",
-      avatar: "/avatars/a5.svg",
-    },
-    {
-      quote: "Placeholder quote — cheapest testing loop we have ever run.",
-      name: "Placeholder Name",
-      role: "Growth Lead",
-      avatar: "/avatars/a1.svg",
-    },
-  ] as { quote: string; name: string; role: string; avatar: string }[],
-};
-
 // PLACEHOLDER FAQ answers — edit freely in this file.
 export const faq = {
   kicker: "FAQ",
