@@ -10,7 +10,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { hero, site } from "@/lib/content";
 import SmoothScroll from "@/components/SmoothScroll";
 import VideoLightbox from "@/components/VideoLightbox";
-import FloatingCta from "@/components/FloatingCta";
 import Intro from "@/components/Intro";
 import SideRails from "@/components/SideRails";
 import "./globals.css";
@@ -103,7 +102,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Intro />
         <SideRails />
         <VideoLightbox />
-        <FloatingCta />
         {children}
         <Analytics />
         <SpeedInsights />

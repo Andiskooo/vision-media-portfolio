@@ -12,8 +12,6 @@ import { workVideo } from "@/lib/videos";
 import Reveal from "./Reveal";
 import { useRevealIn } from "./Reveal";
 import SplitWords from "./SplitWords";
-import SocialChips from "./SocialChips";
-import { useDealCountdown } from "./useDealCountdown";
 import { openVideoLightbox, type LightboxItem } from "./VideoLightbox";
 import SpeakerButton from "./SpeakerButton";
 
@@ -122,11 +120,9 @@ function GridVideo({
 
 export default function Work() {
   const [filter, setFilter] = useState<CategoryFilter>("all");
-  const [expanded, setExpanded] = useState(false);
   const [concealed, setConcealed] = useState<string[]>([]);
   const [dimmed, setDimmed] = useState<string[]>([]);
   const timer = useRef<number | null>(null);
-  const deal = useDealCountdown();
 
   function applyFilter(next: CategoryFilter) {
     setFilter(next);
@@ -189,10 +185,7 @@ export default function Work() {
   );
 
   const visible = work.cards.filter((c) => matches(c, filter));
-  const paged =
-    filter === "all" && !expanded ? visible.filter((c) => !c.more) : visible;
-  const pagedIds = new Set(paged.map((c) => c.id));
-  const showToggle = filter === "all" && visible.some((c) => c.more);
+  const visibleIds = new Set(visible.map((c) => c.id));
 
   const mobileVertical = visible.filter((c) => !c.wide).slice(0, 4);
   const mobileWide = visible.filter((c) => c.wide).slice(0, 2);
@@ -200,8 +193,8 @@ export default function Work() {
   function openModal(e: MouseEvent, id: string) {
     e.preventDefault();
     (e.nativeEvent as unknown as { vmHandled?: boolean }).vmHandled = true;
-    const found = paged.find((c) => c.id === id);
-    const list: LightboxItem[] = paged.map((c) => ({
+    const found = visible.find((c) => c.id === id);
+    const list: LightboxItem[] = visible.map((c) => ({
       src: workVideo(c.slug).src,
       poster: workVideo(c.slug).poster,
       title: c.title,
@@ -215,13 +208,13 @@ export default function Work() {
       playlist: list,
       index: Math.max(
         0,
-        paged.findIndex((c) => c.id === id),
+        visible.findIndex((c) => c.id === id),
       ),
     });
   }
 
   function cardClass(c: WorkItem): string {
-    const gone = concealed.includes(c.id) || !pagedIds.has(c.id);
+    const gone = concealed.includes(c.id) || !visibleIds.has(c.id);
     const dim = dimmed.includes(c.id);
     return `card${c.wide ? " span-8 wide" : " span-4"}${dim ? " is-dim" : ""}${
       gone ? " is-gone" : ""
@@ -321,51 +314,6 @@ export default function Work() {
                 </RevealCard>
               ))}
           </div>
-
-          {showToggle && (
-            <Reveal>
-              <div className="work-more">
-              <button
-                type="button"
-                onClick={() => setExpanded((v) => !v)}
-                className={`wm-toggle${expanded ? " is-open" : ""}`}
-                aria-expanded={expanded}
-              >
-                {expanded ? work.lessLabel : work.moreLabel}
-                <svg
-                  className="wm-chev"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2.5 4.5 6 8l3.5-3.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              </div>
-            </Reveal>
-          )}
-
-          <Reveal>
-            <div className="social-msg">
-              <p className="social-label">{work.socialLabel}</p>
-              <SocialChips tone="light" />
-              {!deal.expired && (
-                <p className="deal-note">
-                  <span aria-hidden="true">{work.deal.arrow}</span>{" "}
-                  <b>{work.deal.off}</b> {work.deal.text} {work.deal.dash}{" "}
-                  <span className="deal-clock">{deal.mmss}</span>
-                </p>
-              )}
-            </div>
-          </Reveal>
         </div>
 
         <div className="work-mobile">

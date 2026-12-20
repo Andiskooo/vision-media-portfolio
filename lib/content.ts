@@ -1,5 +1,3 @@
-import { type WhoVideoKey } from "./videos";
-
 /*
  * VIDEO SLOTS — every video on the page is wired to a fixed file path.
  * Canonical map: `lib/videos.ts` (generated from `scripts/video-slots.mjs`).
@@ -81,10 +79,6 @@ export const hero = {
   lede: "I make scroll-stopping UGC testimonials and clean product ads with AI. Real-looking creators, sharp product shots and fast edits that are ready for TikTok, Reels and Meta.",
   support:
     "Vision Media is a one-person AI video studio for e-commerce, DTC and local brands. You get every ad in 9:16 and 16:9, with revisions included.",
-  primary: { label: "Book a free call", href: "#contact" },
-  secondary: { label: "See pricing", href: "#contact" },
-  primaryCta: { label: "Book a free call", href: "#contact" },
-  secondaryCta: { label: "See pricing", href: "#contact" },
   // Fan of tilted 9:14 cards. left/top are % of the fan box (620x520 at 1440), rotate in degrees.
   // Add or remove entries; the cursor parallax adapts to the count. Set `src` to swap a real clip.
   fan: [
@@ -135,53 +129,6 @@ export const why = {
   divider: "VS.",
 };
 
-export type WhoForCard = {
-  num: string;
-  title: string;
-  text: string;
-  tag: string;
-  label: string;
-  key: WhoVideoKey;
-};
-
-export const whoFor = {
-  kicker: "WHO IS IT FOR?",
-  cards: [
-    {
-      num: "01",
-      title: "Campaign testers",
-      text: "Want to find a winning hook before betting big? Test 10 ideas at the cost of one influencer video.",
-      tag: "AD TESTING",
-      label: "WHO · 01 CAMPAIGN TESTERS — 16:9",
-      key: "campaignTesters",
-    },
-    {
-      num: "02",
-      title: "SaaS founders",
-      text: "Launching several products at once and need ads fast — without burning runway on shoots.",
-      tag: "SAAS · B2B",
-      label: "WHO · 02 SAAS FOUNDERS — 16:9",
-      key: "saasFounders",
-    },
-    {
-      num: "03",
-      title: "E-commerce brands",
-      text: "Launching a new product? Test 5 angles immediately — before committing to one face or one story.",
-      tag: "DTC · SHOPIFY",
-      label: "WHO · 03 ECOMMERCE BRANDS — 16:9",
-      key: "ecommerceBrands",
-    },
-    {
-      num: "04",
-      title: "Seasonal campaigners",
-      text: "Black Friday, Christmas, Valentine's Day — get a full ad set for every sale moment without scrambling for creators.",
-      tag: "BFCM · HOLIDAY",
-      label: "WHO · 04 SEASONAL CAMPAIGNERS — 16:9",
-      key: "seasonalCampaigners",
-    },
-  ] as WhoForCard[],
-};
-
 export type WorkPlatform = "meta" | "amazon" | "tiktok";
 
 export type WorkFilter = "all" | WorkPlatform;
@@ -198,7 +145,6 @@ export type WorkItem = {
   format: string;
   variant: 1 | 2 | 3 | 4 | 5 | 6;
   wide: boolean;
-  more?: boolean;
   kpi?: { value: string; label: string };
   slug: string;
   label: string;
@@ -224,14 +170,10 @@ export const work = {
   titleAccent: "recent",
   titleAfter: " spots.",
   lede: "Real UGC ad creatives shipped for DTC brands running on Meta and TikTok.",
-  moreLabel: "See more work",
-  lessLabel: "Show less",
   mobileKicker: "RECENT SPOTS",
   mobileTitleBefore: "A few ",
   mobileTitleAccent: "recent",
   mobileTitleAfter: " ones.",
-  socialLabel: "See something that fits your brand? Let's talk.",
-  deal: { arrow: "→", off: "10% off", text: "your first package", dash: "—" },
   cards: [
     {
       id: "01",
@@ -269,7 +211,6 @@ export const work = {
       format: "FULL CAMPAIGN · 6 MODELS",
       variant: 6,
       wide: false,
-      more: true,
       kpi: { value: "1.4M", label: "views" },
       slug: "03-wood-smoked-bbq-kit-fathers-day",
       label: "WORK 03",
@@ -326,7 +267,6 @@ export const work = {
       format: "KLING3",
       variant: 4,
       wide: false,
-      more: true,
       kpi: { value: "2.7×", label: "ROAS" },
       slug: "07-lawsharks",
       label: "WORK 07",
@@ -341,7 +281,6 @@ export const work = {
       format: "KLING 3.0 + NANO-BANANA 2",
       variant: 5,
       wide: false,
-      more: true,
       kpi: { value: "+154%", label: "CTR" },
       slug: "08-sugarlips-the-cycle-breaker-hook",
       label: "WORK 08",
@@ -383,7 +322,6 @@ export const work = {
       format: "B-ROLL · MOTION + UI",
       variant: 5,
       wide: false,
-      more: true,
       slug: "11-webarm-erp-api-b-roll",
       label: "WORK 11",
     },
@@ -397,7 +335,6 @@ export const work = {
       format: "SEEDANCE 2.0 + ELEVENLABS",
       variant: 1,
       wide: false,
-      more: true,
       kpi: { value: "4.1×", label: "ROAS at scale" },
       slug: "12-sugarlips-the-unboxing-hook",
       label: "WORK 12",
@@ -412,7 +349,6 @@ export const work = {
       format: "SEEDANCE 2.0 + KLING",
       variant: 3,
       wide: false,
-      more: true,
       kpi: { value: "+178%", label: "CTR" },
       slug: "13-wood-smoked-bbq-kit-fathers-day",
       label: "WORK 13",
@@ -427,7 +363,6 @@ export const work = {
       format: "VIRAL MESSAGES AD · KLING 3.0",
       variant: 1,
       wide: false,
-      more: true,
       kpi: { value: "3.1×", label: "CTR" },
       slug: "14-lawsharks-group-chat",
       label: "WORK 14",
@@ -442,7 +377,6 @@ export const work = {
       format: "SEEDANCE 2.0 + KLING",
       variant: 4,
       wide: false,
-      more: true,
       kpi: { value: "2.4×", label: "ROAS" },
       slug: "15-gym-coach-whey-protein-ad",
       label: "WORK 15",
@@ -483,7 +417,6 @@ export const work = {
       format: "TALKING HEAD · KLING 3.0",
       variant: 3,
       wide: false,
-      more: true,
       slug: "18-webarm-erp-api-talking-head",
       label: "WORK 18",
     },
@@ -497,7 +430,6 @@ export const work = {
       format: "B-ROLL · MOTION + UI",
       variant: 4,
       wide: false,
-      more: true,
       slug: "19-webarm-ksef-b-roll",
       label: "WORK 19",
     },
@@ -601,18 +533,6 @@ export const results = {
     { value: 10, suffix: "x", label: "cheaper than influencers" },
     { value: 4, suffix: "", label: "languages" },
   ] as { value: number; suffix: string; label: string }[],
-};
-
-export const socialProof = {
-  // Editable social-proof line under the hero CTA.
-  text: "Trusted by 40+ brands & founders",
-  avatars: [
-    { src: "/avatars/a1.svg", alt: "Client 1" },
-    { src: "/avatars/a2.svg", alt: "Client 2" },
-    { src: "/avatars/a3.svg", alt: "Client 3" },
-    { src: "/avatars/a4.svg", alt: "Client 4" },
-    { src: "/avatars/a5.svg", alt: "Client 5" },
-  ] as { src: string; alt: string }[],
 };
 
 // PLACEHOLDER testimonials — replace with real client quotes before launch.

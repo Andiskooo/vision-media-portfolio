@@ -1,7 +1,6 @@
 import { why } from "@/lib/content";
 import Reveal from "./Reveal";
 import SplitWords from "./SplitWords";
-import WhoFor from "./WhoFor";
 
 export default function Why() {
   return (
@@ -59,7 +58,6 @@ export default function Why() {
             </div>
           </div>
         </Reveal>
-        <WhoFor />
       </div>
     </section>
   );
